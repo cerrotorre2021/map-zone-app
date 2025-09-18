@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>MAP Hızı ile Zone Eşleşmesi</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+    h1 { color: #003366; }
+    input, button { padding: 8px; margin: 10px 5px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background-color: #003366; color: white; }
+    .green { background-color: #dff0d8; }
+    .yellow { background-color: #fcf8e3; }
+    .red { background-color: #f2dede; }
+  </style>
+</head>
+<body>
+
+  <h1>MAP Hızı ile Zone Eşleşmesi ve Tempo Hesaplama</h1>
+
+  <label for="mapInput">MAP Hızı (km/h):</label>
+  <input type="number" id="mapInput" value="15.9" step="0.1">
+  <button onclick="updateTable()">Güncelle</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Hafta</th>
+        <th>MAP Hızı</th>
+        <th>Zone</th>
+        <th>Tempo (m/s)</th>
+        <th>Stroke Rate</th>
+        <th>%RPE</th>
+        <th>Uyarı</th>
+      </tr>
+    </thead>
+    <tbody id="planBody">
+      <!-- Satırlar JavaScript ile oluşturulacak -->
+    </tbody>
+  </table>
+
+  <script>
+    function getZoneData(mapSpeed) {
+      if (mapSpeed < 13) return { zone: "GA1", tempo: "2.8–3.0", stroke: "60–70", rpe: 60, color: "green", label: "Yeşil" };
+      if (mapSpeed < 15) return { zone: "GA2", tempo: "3.2–3.5", stroke: "70–80", rpe: 70, color: "green", label: "Yeşil" };
+      if (mapSpeed < 16.5) return { zone: "E1", tempo: "4.5–4.7", stroke: "85–90", rpe: 85, color: "yellow", label: "Sarı" };
+      if (mapSpeed < 17.5) return { zone: "E2", tempo: "4.6–4.8", stroke: "90–100", rpe: 90, color: "red", label: "Kırmızı" };
+      if (mapSpeed < 19) return { zone: "AN2", tempo: "5.2–5.5", stroke: "120–130", rpe: 95, color: "red", label: "Kırmızı" };
+      return { zone: "AN3", tempo: "5.5–5.8", stroke: "130–140", rpe: 100, color: "red", label: "Kırmızı" };
+    }
+
+    function updateTable() {
+      const mapSpeed = parseFloat(document.getElementById("mapInput").value);
+      const tbody = document.getElementById("planBody");
+      tbody.innerHTML = "";
+
+      for (let i = 1; i <= 52; i++) {
+        const adjustedSpeed = mapSpeed + (52 - i) * 0.03; // Hafif artış simülasyonu
+        const zoneData = getZoneData(adjustedSpeed);
+        const row = document.createElement("tr");
+        row.className = zoneData.color;
+        row.innerHTML = `
+          <td>${i}</td>
+          <td>${adjustedSpeed.toFixed(1)}</td>
+          <td>${zoneData.zone}</td>
+          <td>${zoneData.tempo}</td>
+          <td>${zoneData.stroke}</td>
+          <td>${zoneData.rpe}%</td>
+          <td>${zoneData.label}</td>
+        `;
+        tbody.appendChild(row);
+      }
+    }
+
+    updateTable(); // Sayfa yüklendiğinde başlat
+  </script>
+
+</body>
+</html>
